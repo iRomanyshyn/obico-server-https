@@ -1,0 +1,42 @@
+# Override file for a production-like VPS deployment.
+# Keep the official Obico docker-compose.yml untouched and place this file
+# next to it, then run `docker compose up -d`.
+
+services:
+  web:
+    env_file:
+      - .env
+    environment:
+      # Obico app settings consumed by Django.
+      ALLOWED_HOSTS: ${OBICO_ALLOWED_HOSTS}
+      CSRF_TRUSTED_ORIGINS: ${OBICO_CSRF_TRUSTED_ORIGINS}
+      SECURE_SSL_REDIRECT: ${OBICO_SECURE_SSL_REDIRECT}
+      SESSION_COOKIE_SECURE: ${OBICO_SESSION_COOKIE_SECURE}
+      CSRF_COOKIE_SECURE: ${OBICO_CSRF_COOKIE_SECURE}
+      SECURE_PROXY_SSL_HEADER_NAME: ${OBICO_SECURE_PROXY_SSL_HEADER_NAME}
+      SECURE_PROXY_SSL_HEADER_VALUE: ${OBICO_SECURE_PROXY_SSL_HEADER_VALUE}
+      DJANGO_SUPERUSER_USERNAME: ${OBICO_ADMIN_USERNAME}
+      DJANGO_SUPERUSER_EMAIL: ${OBICO_ADMIN_EMAIL}
+      DJANGO_SUPERUSER_PASSWORD: ${OBICO_ADMIN_PASSWORD}
+    expose:
+      - "3334"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.10
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    env_file:
+      - .env
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
