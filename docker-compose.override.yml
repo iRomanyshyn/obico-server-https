@@ -4,25 +4,12 @@
 
 services:
   web:
-    env_file:
-      - .env
-    environment:
-      # Obico app settings consumed by Django.
-      ALLOWED_HOSTS: ${OBICO_ALLOWED_HOSTS}
-      CSRF_TRUSTED_ORIGINS: ${OBICO_CSRF_TRUSTED_ORIGINS}
-      SECURE_SSL_REDIRECT: ${OBICO_SECURE_SSL_REDIRECT}
-      SESSION_COOKIE_SECURE: ${OBICO_SESSION_COOKIE_SECURE}
-      CSRF_COOKIE_SECURE: ${OBICO_CSRF_COOKIE_SECURE}
-      SECURE_PROXY_SSL_HEADER_NAME: ${OBICO_SECURE_PROXY_SSL_HEADER_NAME}
-      SECURE_PROXY_SSL_HEADER_VALUE: ${OBICO_SECURE_PROXY_SSL_HEADER_VALUE}
-      DJANGO_SUPERUSER_USERNAME: ${OBICO_ADMIN_USERNAME}
-      DJANGO_SUPERUSER_EMAIL: ${OBICO_ADMIN_EMAIL}
-      DJANGO_SUPERUSER_PASSWORD: ${OBICO_ADMIN_PASSWORD}
+    # Keep web overrides minimal: inherit build/env/restart from the upstream
+    # compose file and only clear published ports for reverse-proxy-only access.
     # Force web to stay internal-only by removing any upstream published ports.
     # `expose` is not required: services in the same compose project network
     # can still reach web:3334 directly.
     ports: !override []
-    restart: unless-stopped
 
   caddy:
     image: caddy:2.10
@@ -35,8 +22,10 @@ services:
       - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-    env_file:
-      - .env
+    # Avoid leaking unrelated .env secrets into caddy.
+    # Pass only what Caddyfile actually needs.
+    environment:
+      OBICO_DOMAIN: ${OBICO_DOMAIN}
     restart: unless-stopped
 
 volumes:
