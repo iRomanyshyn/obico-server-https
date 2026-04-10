@@ -31,8 +31,21 @@ docker compose exec -T web python manage.py migrate
 echo "[bootstrap] Collecting static files..."
 docker compose exec -T web python manage.py collectstatic --noinput
 
+ADMIN_USERNAME="${OBICO_ADMIN_USERNAME:-admin}"
+ADMIN_EMAIL="${OBICO_ADMIN_EMAIL:-admin@example.com}"
+ADMIN_PASSWORD="${OBICO_ADMIN_PASSWORD:-}"
+
+if [[ -z "${ADMIN_PASSWORD}" ]]; then
+  echo "[bootstrap] OBICO_ADMIN_PASSWORD is required in .env"
+  exit 1
+fi
+
 echo "[bootstrap] Creating Django superuser (idempotent check)..."
-docker compose exec -T web python manage.py shell -c '
+docker compose exec -T \
+  -e DJANGO_SUPERUSER_USERNAME="${ADMIN_USERNAME}" \
+  -e DJANGO_SUPERUSER_EMAIL="${ADMIN_EMAIL}" \
+  -e DJANGO_SUPERUSER_PASSWORD="${ADMIN_PASSWORD}" \
+  web python manage.py shell -c '
 from django.contrib.auth import get_user_model
 from os import getenv
 User = get_user_model()

@@ -33,10 +33,9 @@ Edit `.env` and set at minimum:
 `docker-compose.override.yml` adds:
 
 - **Caddy** reverse proxy with automatic TLS certificates.
-- App hardening settings through environment variables.
 - Persistent Caddy volumes for certificates/config.
 - Forced internal-only `web` networking (`ports: !override []`).
-- `restart: unless-stopped` policy.
+- `restart: unless-stopped` policy for `caddy`.
 
 The Caddy reverse proxy sends traffic to `web:3334` inside the Docker network. The override explicitly clears upstream published `web` ports, so `3334` is no longer reachable from the public interface and is only available to internal compose services in the same project network (even without explicit `expose`).
 
@@ -53,7 +52,7 @@ The script:
 1. Verifies `.env` exists.
 2. Pulls images and starts stack (`docker compose up -d`).
 3. Runs migrations and `collectstatic`.
-4. Creates the Django superuser if it does not already exist.
+4. Creates the Django superuser if it does not already exist (using `OBICO_ADMIN_*` values from `.env`).
 
 ## 5) Post-deployment checks
 
