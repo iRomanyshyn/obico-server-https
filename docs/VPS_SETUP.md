@@ -9,7 +9,7 @@ This guide keeps the **official Obico `docker-compose.yml` unchanged** and adds 
 
 ## 1) Prerequisites
 
-1. A VPS with Docker Engine + Docker Compose plugin.
+1. A VPS with Docker Engine + Docker Compose plugin (v2.24+ recommended for `!override` support).
 2. A DNS `A` record pointing your domain (for example `obico.example.com`) to your VPS public IP.
 3. Ports `80` and `443` open in the VPS firewall/security group.
 
@@ -35,9 +35,10 @@ Edit `.env` and set at minimum:
 - **Caddy** reverse proxy with automatic TLS certificates.
 - App hardening settings through environment variables.
 - Persistent Caddy volumes for certificates/config.
+- Forced internal-only `web` networking (`ports: !override []`).
 - `restart: unless-stopped` policy.
 
-The Caddy reverse proxy sends traffic to `web:3334` inside the Docker network, so you no longer need to expose or manually open `localhost:3334`.
+The Caddy reverse proxy sends traffic to `web:3334` inside the Docker network. The override explicitly clears upstream published `web` ports, so `3334` is no longer reachable from the public interface and is only available to internal compose services in the same project network (even without explicit `expose`).
 
 ## 4) Start and initialize
 
