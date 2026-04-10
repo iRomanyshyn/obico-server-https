@@ -35,10 +35,10 @@ Edit `.env` and set at minimum:
 - **Caddy** reverse proxy with automatic TLS certificates.
 - App hardening settings through environment variables.
 - Persistent Caddy volumes for certificates/config.
-- Forced internal-only `web` networking (`ports` override + `expose: 3334`).
+- Forced internal-only `web` networking (`ports: !override []`).
 - `restart: unless-stopped` policy.
 
-The Caddy reverse proxy sends traffic to `web:3334` inside the Docker network. The override explicitly clears upstream published `web` ports, so `3334` is no longer reachable from the public interface and is only available to internal compose services.
+The Caddy reverse proxy sends traffic to `web:3334` inside the Docker network. The override explicitly clears upstream published `web` ports, so `3334` is no longer reachable from the public interface and is only available to internal compose services in the same project network (even without explicit `expose`).
 
 ## 4) Start and initialize
 

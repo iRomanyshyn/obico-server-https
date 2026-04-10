@@ -18,11 +18,10 @@ services:
       DJANGO_SUPERUSER_USERNAME: ${OBICO_ADMIN_USERNAME}
       DJANGO_SUPERUSER_EMAIL: ${OBICO_ADMIN_EMAIL}
       DJANGO_SUPERUSER_PASSWORD: ${OBICO_ADMIN_PASSWORD}
-    # Force web to stay internal-only: remove any upstream published ports
-    # and expose 3334 only to other services on the compose network.
+    # Force web to stay internal-only by removing any upstream published ports.
+    # `expose` is not required: services in the same compose project network
+    # can still reach web:3334 directly.
     ports: !override []
-    expose:
-      - "3334"
     restart: unless-stopped
 
   caddy:
